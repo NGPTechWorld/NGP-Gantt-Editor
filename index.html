@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محرر مخطط الجنت — NGP</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --soft:#f1f3f5;
+  }
+  body{font-family:'Tajawal',sans-serif;background:#f7f8fa;color:var(--ink);padding:22px 16px;direction:rtl;}
+  .wrap{max-width:1180px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.06);padding:26px 24px 30px;}
+  .title{text-align:center;font-size:24px;font-weight:900;letter-spacing:-.5px;}
+  .sub{text-align:center;font-size:13px;color:var(--muted);margin-top:3px;margin-bottom:8px;font-weight:500;}
+
+  /* toolbar */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:14px 0 6px;padding:12px;background:#f7f8fa;border-radius:10px;}
+  .toolbar label{font-size:12.5px;font-weight:700;color:#374151;display:flex;align-items:center;gap:5px;}
+  .toolbar input[type=number]{width:54px;padding:4px 6px;border:1px solid #d1d5db;border-radius:6px;font-family:inherit;text-align:center;font-size:13px;}
+  .toolbar input[type=text]{padding:4px 8px;border:1px solid #d1d5db;border-radius:6px;font-family:inherit;font-size:13px;}
+  .btn{padding:6px 13px;border:none;border-radius:7px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;transition:.15s;}
+  .btn-primary{background:#2563eb;color:#fff;} .btn-primary:hover{background:#1d4ed8;}
+  .btn-soft{background:#e5e7eb;color:#374151;} .btn-soft:hover{background:#d1d5db;}
+  .btn-green{background:#059669;color:#fff;} .btn-green:hover{background:#047857;}
+  .hint{font-size:11.5px;color:var(--muted);text-align:center;margin:6px 0 16px;font-weight:500;}
+  .hint b{color:#2563eb;}
+
+  /* chart */
+  .chart{display:grid;grid-template-columns:250px 1fr;}
+  .months{display:grid;gap:3px;}
+  .month{text-align:center;font-weight:900;font-size:14px;padding:7px 0;border-radius:5px;}
+  .palette0{background:#e8e6f5;color:#4c3f8f;} .palette1{background:#d8f0e4;color:#1c7a52;}
+  .palette2{background:#fdeccd;color:#9a6a17;} .palette3{background:#fbdde0;color:#a52a36;}
+  .palette4{background:#dbeafe;color:#1e40af;} .palette5{background:#fce7f3;color:#9d174d;}
+  .month span{font-weight:500;font-size:11px;opacity:.8;}
+  .weeks{display:grid;margin-top:3px;}
+  .wk{text-align:center;font-size:9.5px;color:#9ca3af;font-weight:500;padding-bottom:6px;}
+
+  .rowlabel{font-size:12px;color:#4b5563;font-weight:500;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-left:8px;height:26px;white-space:nowrap;}
+  .rowlabel .del{cursor:pointer;color:#cbd5e1;font-weight:900;font-size:15px;line-height:1;}
+  .rowlabel .del:hover{color:#ef4444;}
+  .rowlabel .nm{cursor:text;overflow:hidden;text-overflow:ellipsis;max-width:185px;}
+  .rowlabel .nm:focus{outline:1px solid #93c5fd;border-radius:3px;background:#eff6ff;}
+  .phaselabel{font-size:14px;color:#374151;font-weight:900;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-left:6px;height:32px;}
+  .phaselabel .nm{cursor:text;} .phaselabel .nm:focus{outline:1px solid #93c5fd;border-radius:3px;background:#eff6ff;}
+  .phaselabel .addtask{cursor:pointer;color:#94a3b8;font-size:18px;font-weight:900;line-height:1;}
+  .phaselabel .addtask:hover{color:#059669;}
+  .phaselabel .delphase{cursor:pointer;color:#cbd5e1;font-size:16px;font-weight:900;line-height:1;}
+  .phaselabel .delphase:hover{color:#ef4444;}
+
+  .track{position:relative;height:26px;background-image:var(--grid);}
+  .monthtrack{position:relative;height:32px;background-image:var(--gridM);}
+  .bar{position:absolute;top:4px;bottom:4px;border-radius:5px;border:1.5px solid;cursor:grab;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#374151;user-select:none;}
+  .bar:active{cursor:grabbing;}
+  .bar .handle{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize;}
+  .bar .hl{right:0;} .bar .hr{left:0;}
+  .c0{background:#ece9e2;border-color:#b9b2a3;} .c1{background:#e3e0f7;border-color:#9d93d6;}
+  .c2{background:#d6efe2;border-color:#7cc4a0;} .c3{background:#fbe6c8;border-color:#e0a85a;}
+  .c4{background:#fbdde0;border-color:#e08c95;} .c5{background:#dbeafe;border-color:#7aa7ec;}
+  .sep{grid-column:1/3;border-top:1.5px solid var(--line);margin:5px 0 0;}
+
+  .legend{display:flex;justify-content:center;gap:24px;margin-top:22px;flex-wrap:wrap;}
+  .ms{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;}
+  .ms-dot{width:11px;height:11px;border-radius:50%;}
+  .foot{text-align:center;font-size:10px;color:#cbd0d6;margin-top:18px;}
+  @media print{body{background:#fff;padding:0;}.toolbar,.hint{display:none;}.wrap{box-shadow:none;}.rowlabel .del,.phaselabel .addtask,.phaselabel .delphase{display:none;}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="title">خارطة الطريق (Gantt)</div>
+  <div class="sub" id="subtitle">خطة قابلة للتعديل · فريق من 5 أشخاص</div>
+
+  <div class="toolbar">
+    <label>عدد الأشهر <input type="number" id="numMonths" min="1" max="12" value="4"></label>
+    <label>أسابيع/شهر <input type="number" id="weeksPer" min="1" max="6" value="4"></label>
+    <button class="btn btn-soft" onclick="applyScale()">تطبيق</button>
+    <span style="width:1px;height:22px;background:#d1d5db;"></span>
+    <button class="btn btn-green" onclick="addPhase()">+ مرحلة</button>
+    <button class="btn btn-primary" onclick="exportJSON()">حفظ نسخة (JSON)</button>
+    <label class="btn btn-soft" style="cursor:pointer;">استيراد<input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)"></label>
+    <button class="btn btn-soft" onclick="window.print()">طباعة / PDF</button>
+    <button class="btn btn-soft" onclick="resetData()">استرجاع الافتراضي</button>
+  </div>
+  <div class="hint">💡 اسحب الشريط لتحريكه · اسحب حوافه لتغيير المدة · انقر على اسم المهمة لتعديله · <b>+</b> بجانب المرحلة يضيف مهمة · × يحذف</div>
+
+  <div class="chart">
+    <div></div>
+    <div>
+      <div class="months" id="months"></div>
+      <div class="weeks" id="weeks"></div>
+    </div>
+  </div>
+  <div class="chart" id="grid"></div>
+
+  <div class="legend" id="legend"></div>
+  <div class="foot"> نظام NGP</div>
+</div>
+
+<script>
+// ---------- default data ----------
+const PALETTE_COLORS = ["#7c6fc4","#2aa873","#d39a2e","#d4555f","#3b82f6","#db2777","#0891b2","#65a30d","#ea580c","#7c3aed","#9333ea","#0d9488"];
+const DEFAULT = {
+  numMonths:4, weeksPerMonth:4,
+  months:[],
+  milestones:[
+    {label:"نهاية شهر 1 · M1", color:"#7c6fc4"},
+    {label:"نهاية شهر 2 · M2", color:"#2aa873"},
+    {label:"نهاية شهر 3 · M3", color:"#d39a2e"},
+    {label:"نهاية شهر 4 · M4", color:"#d4555f"},
+  ],
+  phases:[
+    {name:"1. الإدارة والتحليل", tasks:[
+      {n:"إدارة المشروع وإعداد الخطة", s:1, e:2},
+      {n:"تحليل المتطلبات وتوثيق SRS", s:1, e:4},
+    ]},
+    {name:"2. التصميم", tasks:[
+      {n:"تصميم UI/UX (ويب + جوال)", s:5, e:6},
+      {n:"قاعدة البيانات والمعمارية", s:5, e:6},
+    ]},
+    {name:"3. التطوير", tasks:[
+      
+    ]},
+    {name:"4. الاختبار", tasks:[
+      
+    ]},
+    {name:"5. النشر والتسليم", tasks:[
+      {n:"دليل المستخدم + التدريب", s:13, e:14},
+      {n:"النشر النهائي والتسليم", s:15, e:16},
+    ]},
+  ]
+};
+
+let data = JSON.parse(JSON.stringify(DEFAULT));
+let TOTAL = () => data.numMonths * data.weeksPerMonth;
+
+function render(){
+  const total = TOTAL();
+  // grid backgrounds via CSS vars
+  document.documentElement.style.setProperty('--grid',
+    `repeating-linear-gradient(to left,transparent 0,transparent calc(100%/${total} - 1px),#f1f3f5 calc(100%/${total} - 1px),#f1f3f5 calc(100%/${total}))`);
+  document.documentElement.style.setProperty('--gridM',
+    `repeating-linear-gradient(to left,transparent 0,transparent calc(100%/${data.numMonths} - 1px),#eceff2 calc(100%/${data.numMonths} - 1px),#eceff2 calc(100%/${data.numMonths}))`);
+
+  // months header
+  const months = document.getElementById('months');
+  months.style.gridTemplateColumns = `repeat(${data.numMonths},1fr)`;
+  months.innerHTML='';
+  for(let i=0;i<data.numMonths;i++){
+    const d=document.createElement('div');
+    d.className='month palette'+(i%6);
+    d.innerHTML=`<span>شهر ${i+1}</span>`;
+    months.appendChild(d);
+  }
+  // weeks
+  const weeks=document.getElementById('weeks');
+  weeks.style.gridTemplateColumns=`repeat(${total},1fr)`;
+  weeks.innerHTML='';
+  for(let i=1;i<=total;i++){const w=document.createElement('div');w.className='wk';w.textContent='أ'+i;weeks.appendChild(w);}
+
+  // grid body
+  const grid=document.getElementById('grid');
+  grid.innerHTML='';
+  data.phases.forEach((ph,pi)=>{
+    if(pi>0){const s=document.createElement('div');s.className='sep';grid.appendChild(s);}
+    const pl=document.createElement('div');pl.className='phaselabel';
+    pl.innerHTML=`<span class="delphase" title="حذف المرحلة" onclick="delPhase(${pi})">×</span><span class="addtask" title="أضف مهمة" onclick="addTask(${pi})">+</span><span class="nm" contenteditable onblur="editPhase(${pi},this.innerText)">${ph.name}</span>`;
+    grid.appendChild(pl);
+    const mt=document.createElement('div');mt.className='monthtrack';grid.appendChild(mt);
+
+    ph.tasks.forEach((t,ti)=>{
+      const l=document.createElement('div');l.className='rowlabel';
+      l.innerHTML=`<span class="del" title="حذف" onclick="delTask(${pi},${ti})">×</span><span class="nm" contenteditable onblur="editTask(${pi},${ti},this.innerText)">${t.n}</span>`;
+      grid.appendChild(l);
+      const c=document.createElement('div');c.className='track';
+      const right=((t.s-1)/total*100), width=((t.e-t.s+1)/total*100);
+      const bar=document.createElement('div');
+      bar.className='bar c'+(pi%6);
+      bar.style.right=`calc(${right}% + 2px)`;
+      bar.style.width=`calc(${width}% - 4px)`;
+      bar.dataset.pi=pi; bar.dataset.ti=ti;
+      bar.title=`أ${t.s} → أ${t.e}`;
+      bar.innerHTML=`<div class="handle hr"></div><span>${t.s===t.e?'أ'+t.s:'أ'+t.s+'–'+t.e}</span><div class="handle hl"></div>`;
+      c.appendChild(bar);
+      grid.appendChild(c);
+    });
+  });
+
+  // legend
+  const lg=document.getElementById('legend'); lg.innerHTML='';
+  data.milestones.slice(0,data.numMonths).forEach(m=>{
+    const d=document.createElement('div');d.className='ms';
+    d.innerHTML=`<span class="ms-dot" style="background:${m.color}"></span>${m.label}`;
+    lg.appendChild(d);
+  });
+  document.getElementById('subtitle').textContent=`خطة قابلة للتعديل · ${data.numMonths} أشهر · ${total} أسبوعاً · فريق من 5 أشخاص`;
+  attachDrag();
+  save();
+}
+
+// ---------- drag & resize ----------
+function attachDrag(){
+  document.querySelectorAll('.bar').forEach(bar=>{
+    bar.addEventListener('mousedown',(e)=>{
+      if(e.target.classList.contains('handle')) return;
+      startDrag(e, bar, 'move');
+    });
+    bar.querySelector('.hr').addEventListener('mousedown',(e)=>startDrag(e, bar, 'right'));
+    bar.querySelector('.hl').addEventListener('mousedown',(e)=>startDrag(e, bar, 'left'));
+  });
+}
+
+function startDrag(e, bar, mode){
+  e.preventDefault(); e.stopPropagation();
+  const total = TOTAL();
+  const track = bar.parentElement;
+  const trackW = track.getBoundingClientRect().width;
+  const colW = trackW / total;
+  const pi = +bar.dataset.pi, ti = +bar.dataset.ti;
+  const t = data.phases[pi].tasks[ti];
+  const orig = { s:t.s, e:t.e };
+  const startX = e.clientX;
+  const labelSpan = bar.querySelector('span');
+
+  function applyLive(){
+    const right = ((t.s-1)/total*100), width = ((t.e-t.s+1)/total*100);
+    bar.style.right = `calc(${right}% + 2px)`;
+    bar.style.width = `calc(${width}% - 4px)`;
+    if(labelSpan) labelSpan.textContent = (t.s===t.e ? 'أ'+t.s : 'أ'+t.s+'–'+t.e);
+    bar.title = `أ${t.s} → أ${t.e}`;
+  }
+  function onMove(ev){
+    const dx = ev.clientX - startX;
+    // RTL: dragging left (dx negative) => later weeks (+)
+    const dCols = Math.round(-dx / colW);
+    if(mode==='move'){
+      const len = orig.e - orig.s;
+      let ns = orig.s + dCols;
+      ns = Math.max(1, Math.min(total - len, ns));
+      t.s = ns; t.e = ns + len;
+    } else if(mode==='right'){      // right handle = start side in RTL
+      let ns = orig.s + dCols;
+      ns = Math.max(1, Math.min(orig.e, ns));
+      t.s = ns;
+    } else if(mode==='left'){       // left handle = end side in RTL
+      let ne = orig.e + dCols;
+      ne = Math.min(total, Math.max(orig.s, ne));
+      t.e = ne;
+    }
+    applyLive();
+  }
+  function onUp(){
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    render(); // full re-render once, persists + re-binds cleanly
+  }
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+}
+
+// ---------- editing ----------
+function editTask(pi,ti,val){data.phases[pi].tasks[ti].n=val.trim()||data.phases[pi].tasks[ti].n;save();}
+function editPhase(pi,val){data.phases[pi].name=val.trim()||data.phases[pi].name;save();}
+function addTask(pi){data.phases[pi].tasks.push({n:"مهمة جديدة",s:1,e:1});render();}
+function delTask(pi,ti){data.phases[pi].tasks.splice(ti,1);render();}
+function addPhase(){data.phases.push({name:(data.phases.length+1)+". مرحلة جديدة",tasks:[{n:"مهمة",s:1,e:1}]});render();}
+function delPhase(pi){
+  const nm=data.phases[pi].name;
+  if(confirm('حذف المرحلة "'+nm+'" وكل مهامها؟')){data.phases.splice(pi,1);render();}
+}
+
+function applyScale(){
+  data.numMonths=Math.max(1,Math.min(12,+document.getElementById('numMonths').value||4));
+  data.weeksPerMonth=Math.max(1,Math.min(6,+document.getElementById('weeksPer').value||4));
+  while(data.milestones.length<data.numMonths){
+    const i=data.milestones.length;
+    data.milestones.push({label:`نهاية شهر ${i+1} · M${i+1}`,color:PALETTE_COLORS[i%PALETTE_COLORS.length]});
+  }
+  render();
+}
+
+// ---------- persistence ----------
+function save(){ /* in-memory only; export to keep */ window.__gantt=data; }
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='mecms_gantt.json';a.click();
+}
+function importJSON(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{data=JSON.parse(r.result);
+    document.getElementById('numMonths').value=data.numMonths;
+    document.getElementById('weeksPer').value=data.weeksPerMonth;
+    render();}catch(e){alert('ملف غير صالح');}};
+  r.readAsText(f);
+}
+function resetData(){if(confirm('استرجاع الخطة الافتراضية؟')){data=JSON.parse(JSON.stringify(DEFAULT));
+  document.getElementById('numMonths').value=4;document.getElementById('weeksPer').value=4;render();}}
+
+render();
+</script>
+</body>
+</html>
